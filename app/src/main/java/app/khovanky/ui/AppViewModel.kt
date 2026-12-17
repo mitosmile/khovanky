@@ -49,14 +49,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val me: Player? get() = players.firstOrNull { it.uid == uid }
     val isHost: Boolean get() = game?.hostUid != null && game?.hostUid == uid
 
+    /** Text shown instead of the app while sign-in fails; null while connecting or connected. */
+    var connectError by mutableStateOf<String?>(null); private set
+
     init {
-        if (repo != null) {
-            viewModelScope.launch {
-                try {
-                    uid = repo.ensureSignedIn()
-                    code?.let(::watch)
-                } catch (e: Exception) {
-                    error = "Немає зв'язку з сервером: ${e.message}"
+        connect()
+    }
+
+    fun connect() {
+        val r = repo ?: return
+        connectError = null
+        viewModelScope.launch {
+            try {
+                uid = r.ensureSignedIn()
+                code?.let(::watch)
+            } catch (e: Exception) {
+                val msg = e.message ?: e.toString()
+                connectError = if ("CONFIGURATION_NOT_FOUND" in msg) {
+                    "Сервер гри ще не налаштований: у Firebase не ввімкнено анонімний вхід (Authentication → Anonymous)."
+                } else {
+                    "Немає зв'язку з сервером. Перевірте інтернет.\n\n$msg"
                 }
             }
         }

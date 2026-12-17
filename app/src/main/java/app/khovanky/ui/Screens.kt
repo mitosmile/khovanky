@@ -71,7 +71,9 @@ fun KhovankyRoot(vm: AppViewModel) {
             val g = vm.game
             when {
                 !vm.configured -> Message("Сервер гри не налаштовано.\nЗберіть застосунок за інструкцією з README.")
-                vm.uid == null -> Message(vm.error ?: "Підключення…")
+                vm.uid == null -> vm.connectError?.let { msg ->
+                    Message(msg) { Button(onClick = vm::connect) { Text("Спробувати ще раз") } }
+                } ?: Message("Підключення…")
                 vm.code == null -> HomeScreen(vm)
                 g == null -> Message("Завантаження гри…") { OutlinedButton(onClick = vm::leave) { Text("Вийти") } }
                 g.state == GameState.LOBBY -> LobbyScreen(vm, g)

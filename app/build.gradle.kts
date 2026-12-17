@@ -21,8 +21,8 @@ android {
         applicationId = "app.khovanky"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         buildConfigField("String", "FB_API_KEY", "\"${lp("firebase.apiKey")}\"")
         buildConfigField("String", "FB_APP_ID", "\"${lp("firebase.appId")}\"")
         buildConfigField("String", "FB_PROJECT_ID", "\"${lp("firebase.projectId")}\"")
