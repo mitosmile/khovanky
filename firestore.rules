@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// A game is reachable only by its 5-character code: nobody can list games.
+// Players are a friends group, so any signed-in player of a game may update it
+// (mark a catch, end the game). Positions can be written only by their owner.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isHost(code) {
+      return get(/databases/$(database)/documents/games/$(code)).data.hostUid == request.auth.uid;
+    }
+
+    match /games/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.hostUid == request.auth.uid;
+      allow update: if signedIn() && request.resource.data.hostUid == resource.data.hostUid;
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
+
+      match /players/{uid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.auth.uid == uid;
+        allow update: if signedIn();
+        allow delete: if signedIn() && (request.auth.uid == uid || isHost(code));
+      }
+
+      match /pings/{pingId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+        allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isHost(code));
+      }
+    }
+  }
+}
